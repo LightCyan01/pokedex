@@ -91,12 +91,17 @@ export class PokeAPI {
       const catchChance = Math.random() * 100;
       if (catchChance < catchRate) {
         console.log(`${pokemonName} was caught!`);
+        this.cache.add(`caught:${pokemonName}`, pokeDetails);
       } else {
         console.log(`${pokemonName} escaped!`);
       }
     } catch (error) {
       console.error(`Error catching ${pokemonName}:`, error);
     }
+  }
+
+  getCaughtPokemon(pokemonName: string): Pokemon | undefined {
+    return this.cache.get<Pokemon>(`caught:${pokemonName}`);
   }
 }
 
@@ -127,4 +132,8 @@ export type PokemonEncounter = {
 export type Pokemon = {
   name: string;
   base_experience: number;
+  height: number;
+  weight: number;
+  stats: { stat: { name: string }; base_stat: number }[];
+  types: { type: { name: string } }[];
 };

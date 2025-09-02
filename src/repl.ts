@@ -1,7 +1,7 @@
 import { State } from "./state.js";
 
 export function cleanInput(input: string): string[] {
-  return input.toLowerCase().trim().split(/\s+/);
+  return input.toLowerCase().trim().split(/\s+/).filter(Boolean);
 }
 
 export function startREPL(state: State) {
@@ -18,7 +18,7 @@ export function startREPL(state: State) {
       if (command in commands) {
         // Call the command's callback function
         try {
-          await commands[command].callback(state);
+          await commands[command].callback(state, ...clean.slice(1));
         } catch (error) {
           console.error(`Error executing command "${command}":`, error);
         }

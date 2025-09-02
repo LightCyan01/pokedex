@@ -1,4 +1,3 @@
-import { L } from "vitest/dist/chunks/reporters.d.BFLkQcL6.js";
 import { Cache } from "./pokecache.js";
 
 export class PokeAPI {
@@ -32,6 +31,11 @@ export class PokeAPI {
       return cache;
     }
     const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error(
+        `Failed to fetch location: ${response.status} ${response.statusText}`
+      );
+    }
     const data = await response.json();
     this.cache.add(url, data);
     return data;
@@ -49,6 +53,50 @@ export class PokeAPI {
     );
     this.cache.add(location, pokemonNames);
     return pokemonNames;
+  }
+
+  async fetchPokemon(pokemonName: string): Promise<Pokemon> {
+    const url = `${PokeAPI.baseURL}/pokemon/${pokemonName}`;
+
+    //check cache
+    const cache = this.cache.get<Pokemon>(url);
+    if (cache) {
+      return cache;
+    }
+
+    const response = await fetch(url);
+    const data = await response.json();
+    this.cache.add(url, data);
+    return data;
+  }
+
+  //   async catchPokemon(location: string, pokemonName: string) {
+  async catchPokemon(pokemonName: string) {
+    //boot.dev assignment does not require location of pokemon
+    // const locData = await this.fetchLocation(location);
+    // const encounter = locData.pokemon_encounters.find(
+    //   (encounter) => encounter.pokemon.name === pokemonName
+    // );
+
+    // if (!encounter) {
+    //   console.log(`No encounter found for ${pokemonName} in ${location}`);
+    //   return;
+    // }
+    console.log(`Throwing a Pokeball at ${pokemonName}...`);
+    try {
+      const pokeDetails = await this.fetchPokemon(pokemonName);
+      const baseExp = pokeDetails.base_experience ?? 0;
+
+      const catchRate = (baseExp / 255) * 100;
+      const catchChance = Math.random() * 100;
+      if (catchChance < catchRate) {
+        console.log(`${pokemonName} was caught!`);
+      } else {
+        console.log(`${pokemonName} escaped!`);
+      }
+    } catch (error) {
+      console.error(`Error catching ${pokemonName}:`, error);
+    }
   }
 }
 
@@ -74,4 +122,9 @@ export type PokemonEncounter = {
     name: string;
     url: string;
   };
+};
+
+export type Pokemon = {
+  name: string;
+  base_experience: number;
 };

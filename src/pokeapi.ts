@@ -103,6 +103,13 @@ export class PokeAPI {
   getCaughtPokemon(pokemonName: string): Pokemon | undefined {
     return this.cache.get<Pokemon>(`caught:${pokemonName}`);
   }
+
+  getAllCaughtPokemon(): string[] {
+    const keys = this.cache.getAllKeys();
+    return keys
+      .filter((key) => key.startsWith("caught:"))
+      .map((key) => key.slice(7));
+  }
 }
 
 export type ShallowLocations = {

@@ -1,36 +1,31 @@
-import { stdin, stdout } from "process";
-import { createInterface } from "readline";
-import { getCommands } from "./command.js";
-
-const input = createInterface({
-  input: stdin,
-  output: stdout,
-  prompt: "> ",
-});
+import { State } from "./state.js";
 
 export function cleanInput(input: string): string[] {
   return input.toLowerCase().trim().split(/\s+/);
 }
 
-export function startREPL() {
-  input.prompt();
-  input.on("line", (line) => {
+export function startREPL(state: State) {
+  state.input.prompt();
+  state.input.on("line", async (line) => {
     const clean = cleanInput(line);
     if (clean.length === 0) {
-      input.prompt();
-    }
-    else {
+      state.input.prompt();
+    } else {
       const command = clean[0];
       // Get the available commands
-      const commands = getCommands();
+      const commands = state.commands;
       // Check if the command is valid
       if (command in commands) {
         // Call the command's callback function
-        commands[command].callback(commands);
+        try {
+          await commands[command].callback(state);
+        } catch (error) {
+          console.error(`Error executing command "${command}":`, error);
+        }
       } else {
         console.log(`Unknown command: ${command}`);
       }
     }
-    input.prompt();
+    state.input.prompt();
   });
 }

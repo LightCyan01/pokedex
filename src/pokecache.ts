@@ -35,4 +35,8 @@ export class Cache {
     clearInterval(this.#reapIntervalId);
     this.#reapIntervalId = undefined;
   }
+
+  getAllKeys(): string[] {
+    return Array.from(this.#cache.keys());
+  }
 }
